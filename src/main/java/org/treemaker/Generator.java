@@ -31,15 +31,18 @@ public class Generator {
 
         for (String key : words) {
             boolean found = false;
-            int tries = 3;
+            int tries = 4;
 
             for (int i = 0; i < tries && !found; i++) {
                 String word = key;  //first try: base string
                 if(i == 1){ //second try: to lower (checks auto maiusc on first letter on mobile) 
                     word = key.toLowerCase(); 
                 } 
-                if(i == 2){  //last try: capitalize first letter (checks names)
+                if(i == 2){  //third try: capitalize first letter (checks names)
                     word = key.substring(0, 1).toUpperCase() + key.substring(1);   
+                }
+                if(i == 3){ //last try: capitalize first letter and lower the case of the rest
+                    word = key.substring(0, 1).toUpperCase() + key.substring(1).toLowerCase();
                 }
                 pstmt.setString(1, word);
 
