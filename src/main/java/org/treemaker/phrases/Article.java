@@ -25,4 +25,6 @@ public class Article extends Phrase{
             .append("person: ").append(person).append(", ")
             .toString();
     }
+
+    public String getGender() { return gender; }
 }

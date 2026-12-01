@@ -17,7 +17,7 @@ public class Generator {
         String output = "";
 
         String url = "jdbc:sqlite:dizionario.db";
-        String[] words = input.split(" ", -1);
+        String[] words = input.trim().replaceAll("\'", "\' ").split(" ", -1);
 
         SQLiteConfig config = new SQLiteConfig();
 

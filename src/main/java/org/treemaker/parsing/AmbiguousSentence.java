@@ -5,55 +5,42 @@ import java.util.ArrayList;
 import org.treemaker.phrases.Article;
 import org.treemaker.phrases.Noun;
 import org.treemaker.phrases.Phrase;
+import org.treemaker.phrases.UnknownPhraseException;
 import org.treemaker.phrases.Verb;
 
-public class AmbiguousSentence{
+public class AmbiguousSentence {
     private ArrayList<AmbiguousPhrase> phrases;
 
-    public AmbiguousSentence(){
+    public AmbiguousSentence() {
         phrases = new ArrayList<>();
     }
 
-    public void add(Phrase s){
-        if(phrases.isEmpty() || !s.getForm().equals(phrases.getLast().getAny().getForm())){
+    public void add(Phrase s) {
+        if (phrases.isEmpty() || !s.getForm().equals(phrases.getLast().getAny().getForm())) {
             AmbiguousPhrase as = new AmbiguousPhrase();
             as.addMeaning(s);
             phrases.add(as);
             return;
-        }
-        else {
+        } else {
             phrases.getLast().addMeaning(s);
         }
     }
 
-    public Sentence solve(){
+    public Sentence solve() throws UnknownPhraseException{
         Sentence sentence = new Sentence();
 
-        for (AmbiguousPhrase ap : phrases) {
-
-            if(ap.countMeanings() == 1){
-                sentence.add(ap.getOnly());
-            }
-            else{
-                if(ap.containsMeaning(Article.class) && !sentence.contains(Article.class)){
-                    sentence.add(ap.getPhrase(Article.class));
-                    continue;
-                }
-                if(ap.containsMeaning(Noun.class) && !sentence.contains(Noun.class)){
-                    sentence.add(ap.getPhrase(Noun.class));
-                    continue;
-                }
-                if(ap.containsMeaning(Verb.class) && !sentence.contains(Verb.class)){
-                    for (Verb v : ap.getAllPhrases(Verb.class)) {
-                        if(v.getMode().equalsIgnoreCase("impr") && sentence.contains(Noun.class))
-                            continue;
-                        sentence.add(v);
-                    }
-                }
-                
+        int tries = 2;
+        for (int i = 0; i < tries; i++) {
+            for (AmbiguousPhrase ap : phrases) {
+                ap.trySolve(sentence).ifPresent(
+                    (phrase) -> sentence.add(phrase));
             }
         }
-        
+        for(AmbiguousPhrase ap : phrases){
+            if(!ap.isSolved()){
+                throw new UnknownPhraseException("Unable to solve ambiguities for phrase: " + ap);
+            }
+        }
         return sentence;
     }
 

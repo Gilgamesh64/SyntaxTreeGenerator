@@ -43,6 +43,6 @@ public class Phrase {
 
     @Override
     public String toString() {
-        return "Form: " + form + ", Lemma: " + lemma + ", ";
+        return this.getClass().getSimpleName() + ", Form: " + form + ", Lemma: " + lemma + ", ";
     }
 }
